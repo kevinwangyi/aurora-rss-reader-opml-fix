@@ -39,12 +39,14 @@ class _OpmlActionsSheetState extends State<_OpmlActionsSheet> {
       _error = null;
     });
     try {
-      final files = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: const ['opml', 'xml'],
-      );
-      if (files.isEmpty) return;
-      final bytes = await files.single.readAsBytes();
+      final file = await FilePicker.pickFile(type: FileType.any);
+      if (file == null) return;
+      final extension = file.extension?.toLowerCase();
+      if (extension != 'opml' && extension != 'xml') {
+        _error = '请选择 .opml 或 .xml 文件';
+        return;
+      }
+      final bytes = await file.readAsBytes();
       final count = await widget.controller.importOpml(bytes);
       if (count > 0 && mounted) Navigator.of(context).pop();
       if (count == 0) _error = widget.controller.error ?? '文件中没有有效订阅';
